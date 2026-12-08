@@ -32,11 +32,50 @@ This endpoint has to target operation control to the ORDER.
 | `pedido[].obs`           | Observação do pedido / Order Observation                                                  | `String`          |
 | `pedido[].nrColeta`      | ID da Coleta / Pickup ID                                                                  | `String`          |
 | `pedido[].validaEstoque` | Se `true`, valida o estoque antes de inserir / If `true`, checks stock before inserting | `Boolean`         |
-| `pedido[].validaSaldoDetalhado` | Se `true`, valida o saldo por lote/série/C.Custo/pallet (já ativado automaticamente quando algum item informa lote, série, C.Custo ou pallet) / If `true`, validates stock by lot/serial/cost center/pallet (enabled automatically when any item sends lot, serial, cost center or pallet) | `Boolean` |
+| `pedido[].validaSaldoDetalhado` | Se `true`, valida o saldo por lote/série/C.Custo/pallet (já ativado automaticamente quando algum item ou lote informa série, C.Custo ou pallet; só com `lote` não é ativado) / If `true`, validates stock by lot/serial/cost center/pallet (enabled automatically when any item or lot sends serial, cost center or pallet; `lote` alone does not enable it) | `Boolean` |
 | `pedido[].permiteLoteVencido` | Padrão `false`. Se `true`, aceita lote com validade vencida; sem ele o item é recusado com "lote vencido em AAAA-MM-DD". Lote bloqueado no WMS é sempre recusado / Default `false`. If `true`, accepts expired lots; otherwise the item is rejected with "lote vencido em YYYY-MM-DD". Lots blocked in the WMS are always rejected | `Boolean` |
 | `pedido[].cliente`       | Dados de endereço do cliente / Client address data                                        | `Array<Object>`   |
 | `pedido[].itemPedido`    | Lista de itens do pedido (Obrigatório) / List of order items (Required)                   | `Array<Object>`   |
 | `pedido[].volume`        | Lista de volumes/pacotes do pedido / List of order packages/volumes                       | `Array<Object>`   |
+
+**ITENS DO PEDIDO / ORDER ITEMS (`pedido[].itemPedido[]`)**
+
+| Campo / Field | Descrição / Description | Tipo / Type |
+| --- | --- | --- |
+| `codItem` | Código do produto (Obrigatório) / Product code (Required) | `String` |
+| `seq` | Sequência do item no pedido. Se omitido, é numerado automaticamente / Item sequence in the order. Auto-numbered if omitted | `Integer` |
+| `seqRec` | Sequência do item no ERP (linha de origem). Padrão = `seq` / Item sequence in the ERP (source line). Default = `seq` | `Integer` |
+| `qtd` | Quantidade do item (Obrigatório quando não usar `lotes`) / Item quantity (Required when `lotes` is not used) | `Decimal` |
+| `idUn` | Unidade de medida. Padrão `UN`; se não existir no WMS é cadastrada / Unit of measure. Default `UN`; created in the WMS if missing | `String` |
+| `nrEntrega` | Número da entrega / Delivery number | `String` |
+| `obsIt` | Observação do item / Item observation | `String` |
+| `lote` | Lote a ser separado. Vazio = qualquer lote (regra de separação da empresa) / Lot to be picked. Empty = any lot (company picking rule) | `String` |
+| `serie` | Número de série / Serial number | `String` |
+| `idCcusto` | Centro de custo do saldo (alias `centroCusto`) / Stock cost center (alias `centroCusto`) | `String` |
+| `codDep` | Depósito do item (alias `deposito`). Padrão = `pedido[].codDepos` / Item warehouse (alias `deposito`). Default = `pedido[].codDepos` | `String` |
+| `pallet` | Pallet (numérico). Só valida se há saldo nesse pallet; o pallet de saída é definido no picking / Pallet (numeric). Only checks that the pallet has stock; the outgoing pallet is chosen at picking | `Integer` |
+| `qtdAlt` | Quantidade alternativa (ex.: peso) / Alternative quantity (e.g. weight) | `Decimal` |
+| `lotes` | Divide o item em vários lotes; substitui `lote` e `qtd`. Cada lote vira uma linha do pedido (o 1º mantém o `seq`, os demais recebem `seq` novo; `seqRec` permanece o do item) / Splits the item into several lots; replaces `lote` and `qtd`. Each lot becomes an order line (the 1st keeps `seq`, the others get a new `seq`; `seqRec` stays the item's) | `Array<Object>` |
+| `lotes[].lote` | Lote / Lot | `String` |
+| `lotes[].quantidade` | Quantidade do lote (Obrigatório) / Lot quantity (Required) | `Decimal` |
+| `lotes[].serie` | Série (se omitida, usa a do item) / Serial (falls back to the item's) | `String` |
+| `lotes[].idCcusto` | Centro de custo (alias `centroCusto`; se omitido, usa o do item) / Cost center (alias `centroCusto`; falls back to the item's) | `String` |
+| `lotes[].codDep` | Depósito (se omitido, usa o do item) / Warehouse (falls back to the item's) | `String` |
+| `lotes[].pallet` | Pallet (numérico) / Pallet (numeric) | `Integer` |
+
+**Exemplo de item com vários lotes / Item with several lots example**
+
+```json
+{
+    "seq": "20",
+    "codItem": "XXX013",
+    "idUn": "UN",
+    "lotes": [
+        { "lote": "L001", "quantidade": 10 },
+        { "lote": "L002", "quantidade": 5 }
+    ]
+}
+```
 
 
 **EXEMPLO DE PAYLOAD / PAYLOAD EXAMPLE**
