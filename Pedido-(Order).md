@@ -32,6 +32,8 @@ This endpoint has to target operation control to the ORDER.
 | `pedido[].obs`           | Observação do pedido / Order Observation                                                  | `String`          |
 | `pedido[].nrColeta`      | ID da Coleta / Pickup ID                                                                  | `String`          |
 | `pedido[].validaEstoque` | Se `true`, valida o estoque antes de inserir / If `true`, checks stock before inserting | `Boolean`         |
+| `pedido[].validaSaldoDetalhado` | Se `true`, valida o saldo por lote/série/C.Custo/pallet (já ativado automaticamente quando algum item informa lote, série, C.Custo ou pallet) / If `true`, validates stock by lot/serial/cost center/pallet (enabled automatically when any item sends lot, serial, cost center or pallet) | `Boolean` |
+| `pedido[].permiteLoteVencido` | Padrão `false`. Se `true`, aceita lote com validade vencida; sem ele o item é recusado com "lote vencido em AAAA-MM-DD". Lote bloqueado no WMS é sempre recusado / Default `false`. If `true`, accepts expired lots; otherwise the item is rejected with "lote vencido em YYYY-MM-DD". Lots blocked in the WMS are always rejected | `Boolean` |
 | `pedido[].cliente`       | Dados de endereço do cliente / Client address data                                        | `Array<Object>`   |
 | `pedido[].itemPedido`    | Lista de itens do pedido (Obrigatório) / List of order items (Required)                   | `Array<Object>`   |
 | `pedido[].volume`        | Lista de volumes/pacotes do pedido / List of order packages/volumes                       | `Array<Object>`   |
